@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Something For You ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #5c0612;
+            color: #fff;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Keypad Glow & Bounce */
+        .keypad-btn {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .keypad-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Shake Animation for Incorrect PIN */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .dot-error {
+            background-color: #f43f5e !important;
+            border-color: #f43f5e !important;
+        }
+
+        /* Flower Bloom Transition Canvas */
+        #flowerCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Polaroid Memory Cards */
+        .polaroid {
+            background: #ffffff;
+            color: #222;
+            padding: 12px 12px 24px 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: center;
+        }
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            z-index: 30 !important;
+            box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Love Letter Container */
+        .letter-card {
+            background: linear-gradient(145deg, #7a0c1b, #4a030d);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.7);
+        }
+
+        /* EDIT MODE HIGHLIGHTS */
+        .edit-active [contenteditable="true"] {
+            outline: 2px dashed rgba(244, 63, 94, 0.6) !important;
+            outline-offset: 4px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: text !important;
+        }
+        .edit-active [contenteditable="true"]:focus {
+            outline: 2px solid #f43f5e !important;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .edit-active .edit-song-link {
+            display: inline-flex !important;
+        }
+        .edit-active .song-cover-badge {
+            display: flex !important;
+        }
+
+        /* Spotify Card Design */
+        .spotify-card {
+            background: rgba(20, 20, 20, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+        .spotify-card:hover {
+            background: rgba(32, 32, 32, 0.85);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        /* Floating Hearts Animation Background */
+        .heart-bg {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.15;
+            animation: floatUp 8s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.8) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.25; }
+            80% { opacity: 0.25; }
+            100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #3b030b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #991b1b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-rose-500 selection:text-white">
+
+    <!-- Active Song Audio Element (Silent until user plays a chosen track) -->
+    <audio id="audioPlayer" loop preload="none">
+        <source id="audioSource" src="" type="audio/mpeg">
+    </audio>
+
+    <!-- Canvas for Blooming Flower Petal Transition -->
+    <canvas id="flowerCanvas"></canvas>
+
+    <!-- Background Floating Hearts -->
+    <div id="heartBgContainer" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- ==========================================
+         SECTION 1: LOCK SCREEN / PASSCODE (112567)
+    =========================================== -->
+    <div id="lockScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#4a040e] px-4 transition-all duration-700 select-none">
+        
+        <div class="text-center mb-6 flex flex-col items-center">
+            <div class="w-16 h-16 rounded-full bg-rose-500/20 flex items-center justify-center mb-4 ring-4 ring-rose-500/30 animate-pulse">
+                <i class="fa-solid fa-heart text-3xl text-rose-500"></i>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-serif-title font-medium text-rose-100 tracking-wide">Enter Our Special Date</h1>
+            <p class="text-xs md:text-sm text-rose-300/70 mt-1 font-light">Passcode: 112567</p>
+        </div>
+
+        <!-- 6-Dot PIN Indicator -->
+        <div id="pinDots" class="flex space-x-3 mb-6 transition-all">
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-rose-400/50 transition-all duration-200"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-rose-400/50 transition-all duration-200"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-rose-400/50 transition-all duration-200"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-rose-400/50 transition-all duration-200"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-rose-400/50 transition-all duration-200"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-rose-400/50 transition-all duration-200"></div>
+        </div>
+
+        <!-- Direct Fallback Input Field -->
+        <div class="mb-6 flex gap-2 max-w-[280px] w-full">
+            <input type="password" id="fallbackPinInput" placeholder="Type PIN here..." maxlength="6" pattern="[0-9]*" inputmode="numeric" oninput="handleDirectInput(this.value)" class="w-full px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-rose-100 text-center tracking-widest text-lg focus:outline-none focus:border-rose-400">
+            <button type="button" onclick="unlockWebsite()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs">Unlock</button>
+        </div>
+
+        <!-- Keypad Grid -->
+        <div class="grid grid-cols-3 gap-4 w-full max-w-[280px]">
+            <button type="button" onclick="pressKey('1')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">1</button>
+            <button type="button" onclick="pressKey('2')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">2</button>
+            <button type="button" onclick="pressKey('3')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">3</button>
+            <button type="button" onclick="pressKey('4')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">4</button>
+            <button type="button" onclick="pressKey('5')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">5</button>
+            <button type="button" onclick="pressKey('6')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">6</button>
+            <button type="button" onclick="pressKey('7')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">7</button>
+            <button type="button" onclick="pressKey('8')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">8</button>
+            <button type="button" onclick="pressKey('9')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">9</button>
+            <button type="button" onclick="clearPin()" class="keypad-btn h-16 w-16 rounded-full text-xs font-medium text-rose-300 flex items-center justify-center mx-auto">C</button>
+            <button type="button" onclick="pressKey('0')" class="keypad-btn h-16 w-16 rounded-full text-2xl font-light text-rose-100 flex items-center justify-center mx-auto">0</button>
+            <button type="button" onclick="deleteKey()" class="keypad-btn h-16 w-16 rounded-full text-base text-rose-300 flex items-center justify-center mx-auto">
+                <i class="fa-solid fa-backspace pointer-events-none"></i>
+            </button>
+        </div>
+
+        <p id="errorMsg" class="h-6 mt-4 text-xs text-rose-400 font-medium tracking-wide transition-opacity opacity-0 pointer-events-none">Incorrect PIN. Try again baby ❤️</p>
+    </div>
+
+    <!-- ==========================================
+         MAIN CONTENT AREA (Revealed on Unlock)
+    =========================================== -->
+    <main id="mainContent" class="opacity-0 transition-opacity duration-1000 hidden relative z-10 min-h-screen pb-24">
+
+        <!-- TOP FLOATING BAR: EDIT MODE TOGGLE & MUSIC -->
+    <div class="fixed top-4 right-4 z-50 flex items-center space-x-3">
+        <!-- Edit Toggle Button -->
+        <button id="editToggleBtn" onclick="toggleEditMode()" class="px-4 py-2 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white shadow-lg backdrop-blur-md text-xs font-semibold flex items-center gap-2 border border-rose-400/40 transition-all">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span id="editBtnText">Customize Page</span>
+        </button>
+        
+        <!-- Music Control Button -->
+        <button id="musicToggleBtn" onclick="toggleAudio()" title="Toggle Background Music" class="w-10 h-10 rounded-full bg-neutral-900/80 hover:bg-neutral-800 text-rose-400 shadow-lg backdrop-blur-md flex items-center justify-center border border-white/10 transition-all">
+            <i id="musicIcon" class="fa-solid fa-music text-sm"></i>
+        </button>
+    </div>
+
+    <!-- EDIT MODE HELP BANNER (Visible only in edit mode) -->
+    <div id="editBanner" class="hidden fixed top-16 left-1/2 transform -translate-x-1/2 z-40 bg-rose-900/95 border border-rose-400 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs flex flex-col sm:flex-row items-center gap-3 backdrop-blur-md max-w-lg text-center">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-sparkles text-yellow-300"></i>
+            <span><strong>Edit Mode Active:</strong> Click photos/text to customize, or upload/link audio on any song card.</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="resetToDefaults()" class="underline text-rose-200 hover:text-white">Reset Defaults</button>
+        </div>
+    </div>
+
+    <!-- SECTION 2: POLAROID MEMORY WALL GALLERY -->
+        <section class="pt-16 pb-12 px-4 max-w-6xl mx-auto text-center">
+            
+            <div class="inline-block mb-3 px-4 py-1.5 rounded-full bg-rose-900/60 border border-rose-500/30 backdrop-blur-sm">
+                <span class="text-xs uppercase tracking-widest text-rose-200 font-semibold">Our Memories</span>
+            </div>
+            
+            <h1 id="editableTitle" class="text-4xl sm:text-6xl md:text-7xl font-script text-rose-100 mb-4 drop-shadow-md" contenteditable="false">
+                I love you so much, baby
+            </h1>
+            <p id="editableSubtitle" class="text-rose-200/80 text-sm sm:text-base max-w-md mx-auto font-light" contenteditable="false">
+                Every moment spent with you becomes my favorite memory. Here are just a few reasons why you mean the world to me.
+            </p>
+
+            <!-- Polaroids Grid -->
+            <div class="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-6 px-4">
+                
+                <!-- Polaroid 1 -->
+                <div class="polaroid rounded-sm -rotate-3 relative group">
+                    <div class="aspect-square bg-neutral-200 overflow-hidden rounded-xs relative cursor-pointer" onclick="handlePhotoClick(1)">
+                        <img id="polaroidImg1" src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=600&q=80" alt="Us Together" class="w-full h-full object-cover">
+                        <div class="photo-overlay absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs gap-1 font-medium backdrop-blur-[2px]">
+                            <i class="fa-solid fa-camera text-xl mb-1"></i>
+                            <span>Change Photo</span>
+                        </div>
+                    </div>
+                    <p id="caption1" class="font-handwriting text-2xl text-neutral-800 mt-4 font-bold" contenteditable="false">My Favorite Person</p>
+                    <input type="file" id="fileInput1" accept="image/*" class="hidden" onchange="uploadImage(event, 1)">
+                </div>
+
+                <!-- Polaroid 2 -->
+                <div class="polaroid rounded-sm rotate-2 lg:mt-8 relative group">
+                    <div class="aspect-square bg-neutral-200 overflow-hidden rounded-xs relative cursor-pointer" onclick="handlePhotoClick(2)">
+                        <img id="polaroidImg2" src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80" alt="Sweet Laughs" class="w-full h-full object-cover">
+                        <div class="photo-overlay absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs gap-1 font-medium backdrop-blur-[2px]">
+                            <i class="fa-solid fa-camera text-xl mb-1"></i>
+                            <span>Change Photo</span>
+                        </div>
+                    </div>
+                    <p id="caption2" class="font-handwriting text-2xl text-neutral-800 mt-4 font-bold" contenteditable="false">That smile I love ❤️</p>
+                    <input type="file" id="fileInput2" accept="image/*" class="hidden" onchange="uploadImage(event, 2)">
+                </div>
+
+                <!-- Polaroid 3 -->
+                <div class="polaroid rounded-sm -rotate-2 relative group">
+                    <div class="aspect-square bg-neutral-200 overflow-hidden rounded-xs relative cursor-pointer" onclick="handlePhotoClick(3)">
+                        <img id="polaroidImg3" src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80" alt="Cozy Days" class="w-full h-full object-cover">
+                        <div class="photo-overlay absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs gap-1 font-medium backdrop-blur-[2px]">
+                            <i class="fa-solid fa-camera text-xl mb-1"></i>
+                            <span>Change Photo</span>
+                        </div>
+                    </div>
+                    <p id="caption3" class="font-handwriting text-2xl text-neutral-800 mt-4 font-bold" contenteditable="false">Pure Happiness</p>
+                    <input type="file" id="fileInput3" accept="image/*" class="hidden" onchange="uploadImage(event, 3)">
+                </div>
+
+                <!-- Polaroid 4 -->
+                <div class="polaroid rounded-sm rotate-3 lg:mt-8 relative group">
+                    <div class="aspect-square bg-neutral-200 overflow-hidden rounded-xs relative cursor-pointer" onclick="handlePhotoClick(4)">
+                        <img id="polaroidImg4" src="https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=600&q=80" alt="Forever & Always" class="w-full h-full object-cover">
+                        <div class="photo-overlay absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs gap-1 font-medium backdrop-blur-[2px]">
+                            <i class="fa-solid fa-camera text-xl mb-1"></i>
+                            <span>Change Photo</span>
+                        </div>
+                    </div>
+                    <p id="caption4" class="font-handwriting text-2xl text-neutral-800 mt-4 font-bold" contenteditable="false">Forever & Always</p>
+                    <input type="file" id="fileInput4" accept="image/*" class="hidden" onchange="uploadImage(event, 4)">
+                </div>
+
+            </div>
+
+            <div class="mt-12 flex justify-center">
+                <span class="text-xs uppercase tracking-widest text-rose-300/60 font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-down animate-bounce"></i> Scroll Down For More
+                </span>
+            </div>
+        </section>
+
+
+        <!-- SECTION 3: LOVE LETTER CARD -->
+        <section class="py-16 px-4 max-w-3xl mx-auto">
+            <div class="letter-card rounded-2xl p-6 sm:p-10 md:p-12 relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-rose-500/10 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-rose-500/10 rounded-full blur-2xl"></div>
+
+                <div class="relative z-10">
+                    <div class="flex justify-between items-center mb-8 border-b border-rose-400/20 pb-4">
+                        <h2 id="letterSalutation" class="font-serif-title italic text-2xl sm:text-3xl text-rose-100" contenteditable="false">My Dearest,</h2>
+                        <i class="fa-solid fa-heart-pulse text-rose-400/60 text-xl"></i>
+                    </div>
+
+                    <div id="letterBody" class="space-y-4 text-rose-100/90 text-sm sm:text-base leading-relaxed font-light" contenteditable="false">
+                        <p>
+                            I’ve been trying to find the right words to write this, but honestly, no message ever feels big enough to capture what you mean to me.
+                        </p>
+                        <p>
+                            You have this effortless way of bringing genuine warmth into my life. Even on the standard, quiet days, just knowing you’re in my corner makes everything feel brighter, lighter, and so much better. Your laugh, your sweet heart, and the way you care about the little things—you make my world feel whole.
+                        </p>
+                        <p>
+                            Thank you for being my comfort, my biggest joy, and my absolute favorite part of every day. You aren't just a part of my life—you really are my everything.
+                        </p>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-rose-400/20 text-right">
+                        <p id="letterSignOff" class="font-handwriting text-3xl text-rose-200" contenteditable="false">Forever yours,</p>
+                        <p id="letterFooter" class="text-xs text-rose-300/70 uppercase tracking-widest mt-1 font-semibold" contenteditable="false">With all my heart ❤️</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 4: OUR TOP SONGS (PLAYLIST SECTION) -->
+        <section class="py-16 px-4 max-w-5xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="text-xs uppercase tracking-widest text-rose-300/80 font-semibold">Soundtrack Of Us</span>
+                <h2 class="text-3xl sm:text-4xl font-serif-title font-bold text-rose-100 mt-1">Our Top Songs</h2>
+                <p class="text-rose-200/70 text-xs sm:text-sm mt-2">The melodies that always remind me of you</p>
+            </div>
+
+            <!-- Spotify Style Song Cards Grid -->
+            <div id="songGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                
+                <!-- Song Card 1: Cigarettes After Sex - K. -->
+                <div class="spotify-card rounded-xl p-4 flex items-center space-x-4">
+                    <div class="relative w-16 h-16 rounded-lg overflow-hidden shadow-md flex-shrink-0 cursor-pointer group" onclick="handleSongCoverClick(1)">
+                        <img id="songCoverImg1" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=200&q=80" alt="K. Cover" class="w-full h-full object-cover">
+                        <div class="song-cover-badge hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-[10px] font-semibold text-center px-1">
+                            Change Cover
+                        </div>
+                    </div>
+                    <input type="file" id="songCoverInput1" accept="image/*" class="hidden" onchange="uploadSongCover(event, 1)">
+                    <div class="flex-1 min-w-0">
+                        <h3 id="songTitle1" class="text-sm font-semibold text-rose-100 truncate" contenteditable="false">K.</h3>
+                        <p id="songArtist1" class="text-xs text-rose-300/70 truncate" contenteditable="false">Cigarettes After Sex</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800/40">Late Night Thoughts</span>
+                            <button type="button" onclick="handleSongCoverClick(1)" class="edit-song-link hidden text-[10px] text-rose-300 underline font-medium">Change Cover</button>
+                            <button type="button" onclick="triggerSongAudioUpload(1)" class="edit-song-link hidden text-[10px] text-emerald-300 underline font-medium">Upload File</button>
+                            <button type="button" onclick="editSongUrl(1)" class="edit-song-link hidden text-[10px] text-yellow-300 underline font-medium">Paste URL</button>
+                        </div>
+                        <input type="file" id="songFileInput1" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleSongAudioFile(event, 1)">
+                    </div>
+                    <button id="playBtn1" type="button" onclick="playTrack(1)" class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center hover:bg-rose-500 transition-colors shadow flex-shrink-0">
+                        <i id="playIcon1" class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </button>
+                </div>
+
+                <!-- Song Card 2: Cigarettes After Sex - Apocalypse -->
+                <div class="spotify-card rounded-xl p-4 flex items-center space-x-4">
+                    <div class="relative w-16 h-16 rounded-lg overflow-hidden shadow-md flex-shrink-0 cursor-pointer group" onclick="handleSongCoverClick(2)">
+                        <img id="songCoverImg2" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=200&q=80" alt="Apocalypse Cover" class="w-full h-full object-cover">
+                        <div class="song-cover-badge hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-[10px] font-semibold text-center px-1">
+                            Change Cover
+                        </div>
+                    </div>
+                    <input type="file" id="songCoverInput2" accept="image/*" class="hidden" onchange="uploadSongCover(event, 2)">
+                    <div class="flex-1 min-w-0">
+                        <h3 id="songTitle2" class="text-sm font-semibold text-rose-100 truncate" contenteditable="false">Apocalypse</h3>
+                        <p id="songArtist2" class="text-xs text-rose-300/70 truncate" contenteditable="false">Cigarettes After Sex</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800/40">Your Lips. My Ribs.</span>
+                            <button type="button" onclick="handleSongCoverClick(2)" class="edit-song-link hidden text-[10px] text-rose-300 underline font-medium">Change Cover</button>
+                            <button type="button" onclick="triggerSongAudioUpload(2)" class="edit-song-link hidden text-[10px] text-emerald-300 underline font-medium">Upload File</button>
+                            <button type="button" onclick="editSongUrl(2)" class="edit-song-link hidden text-[10px] text-yellow-300 underline font-medium">Paste URL</button>
+                        </div>
+                        <input type="file" id="songFileInput2" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleSongAudioFile(event, 2)">
+                    </div>
+                    <button id="playBtn2" type="button" onclick="playTrack(2)" class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center hover:bg-rose-500 transition-colors shadow flex-shrink-0">
+                        <i id="playIcon2" class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </button>
+                </div>
+
+                <!-- Song Card 3: The Goo Goo Dolls - Iris -->
+                <div class="spotify-card rounded-xl p-4 flex items-center space-x-4">
+                    <div class="relative w-16 h-16 rounded-lg overflow-hidden shadow-md flex-shrink-0 cursor-pointer group" onclick="handleSongCoverClick(3)">
+                        <img id="songCoverImg3" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=200&q=80" alt="Iris Cover" class="w-full h-full object-cover">
+                        <div class="song-cover-badge hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-[10px] font-semibold text-center px-1">
+                            Change Cover
+                        </div>
+                    </div>
+                    <input type="file" id="songCoverInput3" accept="image/*" class="hidden" onchange="uploadSongCover(event, 3)">
+                    <div class="flex-1 min-w-0">
+                        <h3 id="songTitle3" class="text-sm font-semibold text-rose-100 truncate" contenteditable="false">Iris</h3>
+                        <p id="songArtist3" class="text-xs text-rose-300/70 truncate" contenteditable="false">The Goo Goo Dolls</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800/40">Classic Romantic</span>
+                            <button type="button" onclick="handleSongCoverClick(3)" class="edit-song-link hidden text-[10px] text-rose-300 underline font-medium">Change Cover</button>
+                            <button type="button" onclick="triggerSongAudioUpload(3)" class="edit-song-link hidden text-[10px] text-emerald-300 underline font-medium">Upload File</button>
+                            <button type="button" onclick="editSongUrl(3)" class="edit-song-link hidden text-[10px] text-yellow-300 underline font-medium">Paste URL</button>
+                        </div>
+                        <input type="file" id="songFileInput3" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleSongAudioFile(event, 3)">
+                    </div>
+                    <button id="playBtn3" type="button" onclick="playTrack(3)" class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center hover:bg-rose-500 transition-colors shadow flex-shrink-0">
+                        <i id="playIcon3" class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </button>
+                </div>
+
+                <!-- Song Card 4: Stephen Sanchez - Until I Found You -->
+                <div class="spotify-card rounded-xl p-4 flex items-center space-x-4">
+                    <div class="relative w-16 h-16 rounded-lg overflow-hidden shadow-md flex-shrink-0 cursor-pointer group" onclick="handleSongCoverClick(4)">
+                        <img id="songCoverImg4" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=200&q=80" alt="Until I Found You Cover" class="w-full h-full object-cover">
+                        <div class="song-cover-badge hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-[10px] font-semibold text-center px-1">
+                            Change Cover
+                        </div>
+                    </div>
+                    <input type="file" id="songCoverInput4" accept="image/*" class="hidden" onchange="uploadSongCover(event, 4)">
+                    <div class="flex-1 min-w-0">
+                        <h3 id="songTitle4" class="text-sm font-semibold text-rose-100 truncate" contenteditable="false">Until I Found You</h3>
+                        <p id="songArtist4" class="text-xs text-rose-300/70 truncate" contenteditable="false">Stephen Sanchez</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800/40">Forever Favorite</span>
+                            <button type="button" onclick="handleSongCoverClick(4)" class="edit-song-link hidden text-[10px] text-rose-300 underline font-medium">Change Cover</button>
+                            <button type="button" onclick="triggerSongAudioUpload(4)" class="edit-song-link hidden text-[10px] text-emerald-300 underline font-medium">Upload File</button>
+                            <button type="button" onclick="editSongUrl(4)" class="edit-song-link hidden text-[10px] text-yellow-300 underline font-medium">Paste URL</button>
+                        </div>
+                        <input type="file" id="songFileInput4" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleSongAudioFile(event, 4)">
+                    </div>
+                    <button id="playBtn4" type="button" onclick="playTrack(4)" class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center hover:bg-rose-500 transition-colors shadow flex-shrink-0">
+                        <i id="playIcon4" class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </button>
+                </div>
+
+                <!-- Song Card 5: Jason Mraz - I'm Yours -->
+                <div class="spotify-card rounded-xl p-4 flex items-center space-x-4">
+                    <div class="relative w-16 h-16 rounded-lg overflow-hidden shadow-md flex-shrink-0 cursor-pointer group" onclick="handleSongCoverClick(5)">
+                        <img id="songCoverImg5" src="https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=200&q=80" alt="I'm Yours Cover" class="w-full h-full object-cover">
+                        <div class="song-cover-badge hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-[10px] font-semibold text-center px-1">
+                            Change Cover
+                        </div>
+                    </div>
+                    <input type="file" id="songCoverInput5" accept="image/*" class="hidden" onchange="uploadSongCover(event, 5)">
+                    <div class="flex-1 min-w-0">
+                        <h3 id="songTitle5" class="text-sm font-semibold text-rose-100 truncate" contenteditable="false">I'm Yours</h3>
+                        <p id="songArtist5" class="text-xs text-rose-300/70 truncate" contenteditable="false">Jason Mraz</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800/40">Sweet Vibes</span>
+                            <button type="button" onclick="handleSongCoverClick(5)" class="edit-song-link hidden text-[10px] text-rose-300 underline font-medium">Change Cover</button>
+                            <button type="button" onclick="triggerSongAudioUpload(5)" class="edit-song-link hidden text-[10px] text-emerald-300 underline font-medium">Upload File</button>
+                            <button type="button" onclick="editSongUrl(5)" class="edit-song-link hidden text-[10px] text-yellow-300 underline font-medium">Paste URL</button>
+                        </div>
+                        <input type="file" id="songFileInput5" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleSongAudioFile(event, 5)">
+                    </div>
+                    <button id="playBtn5" type="button" onclick="playTrack(5)" class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center hover:bg-rose-500 transition-colors shadow flex-shrink-0">
+                        <i id="playIcon5" class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </button>
+                </div>
+
+                <!-- Song Card 6: Taylor Swift - Lover -->
+                <div class="spotify-card rounded-xl p-4 flex items-center space-x-4">
+                    <div class="relative w-16 h-16 rounded-lg overflow-hidden shadow-md flex-shrink-0 cursor-pointer group" onclick="handleSongCoverClick(6)">
+                        <img id="songCoverImg6" src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=200&q=80" alt="Lover Cover" class="w-full h-full object-cover">
+                        <div class="song-cover-badge hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-[10px] font-semibold text-center px-1">
+                            Change Cover
+                        </div>
+                    </div>
+                    <input type="file" id="songCoverInput6" accept="image/*" class="hidden" onchange="uploadSongCover(event, 6)">
+                    <div class="flex-1 min-w-0">
+                        <h3 id="songTitle6" class="text-sm font-semibold text-rose-100 truncate" contenteditable="false">Lover</h3>
+                        <p id="songArtist6" class="text-xs text-rose-300/70 truncate" contenteditable="false">Taylor Swift</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800/40">Our Song</span>
+                            <button type="button" onclick="handleSongCoverClick(6)" class="edit-song-link hidden text-[10px] text-rose-300 underline font-medium">Change Cover</button>
+                            <button type="button" onclick="triggerSongAudioUpload(6)" class="edit-song-link hidden text-[10px] text-emerald-300 underline font-medium">Upload File</button>
+                            <button type="button" onclick="editSongUrl(6)" class="edit-song-link hidden text-[10px] text-yellow-300 underline font-medium">Paste URL</button>
+                        </div>
+                        <input type="file" id="songFileInput6" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleSongAudioFile(event, 6)">
+                    </div>
+                    <button id="playBtn6" type="button" onclick="playTrack(6)" class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center hover:bg-rose-500 transition-colors shadow flex-shrink-0">
+                        <i id="playIcon6" class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: CLOSING SIGN-OFF -->
+        <section class="py-20 px-4 text-center relative overflow-hidden">
+            <div class="max-w-2xl mx-auto space-y-4">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 mb-2">
+                    <i class="fa-solid fa-heart text-2xl animate-pulse"></i>
+                </div>
+                <h2 id="editableFooterQuote" class="text-3xl sm:text-5xl font-script text-rose-100 leading-tight" contenteditable="false">
+                    "I love you, to the moon and back."
+                </h2>
+                <p class="text-xs text-rose-300/60 uppercase tracking-widest font-semibold mt-4">
+                    In the brightest or darkest days &lt;33
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 bg-rose-900/90 border border-rose-500/40 text-rose-100 px-4 py-3 rounded-xl shadow-2xl backdrop-blur-md transition-all duration-300 transform translate-y-[200%] flex items-center space-x-3 text-xs">
+        <i class="fa-solid fa-music text-rose-400 text-sm"></i>
+        <span id="toastText">Now Playing...</span>
+    </div>
+
+
+    <!-- ==========================================
+         JAVASCRIPT CORE LOGIC
+    =========================================== -->
+    <script>
+        const CORRECT_PIN = "112567";
+        let currentPin = "";
+        let audioPlaying = false;
+        let isEditMode = false;
+        let isCheckingPin = false;
+
+        // No built-in random tunes: starts empty until user uploads a file or pastes a direct audio URL
+        let songSources = {
+            1: "",
+            2: "",
+            3: "",
+            4: "",
+            5: "",
+            6: ""
+        };
+        let currentlyPlayingTrackIndex = null;
+
+        // 1. PIN Keypad & Input Logic
+        function updatePinDots(isError = false) {
+            const dots = document.querySelectorAll("#pinDots > div");
+            dots.forEach((dot, index) => {
+                dot.className = "w-3.5 h-3.5 rounded-full transition-all duration-200 ";
+                if (isError) {
+                    dot.className += "dot-error scale-110";
+                } else if (index < currentPin.length) {
+                    dot.className += "bg-rose-400 border-2 border-rose-400 scale-110";
+                } else {
+                    dot.className += "border-2 border-rose-400/50";
+                }
+            });
+            const fallbackInput = document.getElementById("fallbackPinInput");
+            if (fallbackInput && fallbackInput.value !== currentPin) {
+                fallbackInput.value = currentPin;
+            }
+        }
+
+        function handleDirectInput(val) {
+            currentPin = val.slice(0, 6);
+            updatePinDots();
+            if (currentPin.length === 6) {
+                verifyPin();
+            }
+        }
+
+        function pressKey(num) {
+            if (isCheckingPin || currentPin.length >= 6) return;
+            hideError();
+            currentPin += num.toString();
+            updatePinDots();
+
+            if (currentPin.length === 6) {
+                isCheckingPin = true;
+                setTimeout(verifyPin, 100);
+            }
+        }
+
+        function clearPin() {
+            if (isCheckingPin) return;
+            currentPin = "";
+            updatePinDots();
+            hideError();
+        }
+
+        function deleteKey() {
+            if (isCheckingPin) return;
+            if (currentPin.length > 0) {
+                currentPin = currentPin.slice(0, -1);
+                updatePinDots();
+                hideError();
+            }
+        }
+
+        function showError() {
+            const pinDots = document.getElementById("pinDots");
+            const errorMsg = document.getElementById("errorMsg");
+            
+            updatePinDots(true);
+            pinDots.classList.add("shake");
+            errorMsg.classList.remove("opacity-0");
+            
+            setTimeout(() => {
+                pinDots.classList.remove("shake");
+                currentPin = "";
+                updatePinDots();
+                isCheckingPin = false;
+            }, 600);
+        }
+
+        function hideError() {
+            document.getElementById("errorMsg").classList.add("opacity-0");
+        }
+
+        function verifyPin() {
+            if (currentPin === CORRECT_PIN) {
+                unlockWebsite();
+            } else {
+                showError();
+            }
+        }
+
+        // Keyboard listener for desktop/laptop entry
+        window.addEventListener("keydown", (e) => {
+            const lockScreen = document.getElementById("lockScreen");
+            if (!lockScreen || lockScreen.classList.contains("hidden")) return;
+
+            if (e.target && e.target.id === "fallbackPinInput") return;
+
+            if (e.key >= "0" && e.key <= "9") {
+                pressKey(e.key);
+            } else if (e.key === "Backspace") {
+                deleteKey();
+            } else if (e.key === "Escape" || e.key === "c" || e.key === "C") {
+                clearPin();
+            }
+        });
+
+        // 2. Unlock & Blooming Flower Animation Transition
+        function unlockWebsite() {
+            const lockScreen = document.getElementById("lockScreen");
+            const mainContent = document.getElementById("mainContent");
+
+            // Stay quiet on unlock; playback only starts when the user clicks play on a song card
+            audioPlaying = false;
+            updateMusicIcon();
+
+            lockScreen.classList.add("opacity-0", "pointer-events-none");
+
+            startFlowerBloomEffect(() => {
+                lockScreen.classList.add("hidden");
+                mainContent.classList.remove("hidden");
+                setTimeout(() => {
+                    mainContent.classList.remove("opacity-0");
+                }, 50);
+            });
+        }
+
+        // 3. Flower Blooming Canvas Particle System
+        function startFlowerBloomEffect(onComplete) {
+            const canvas = document.getElementById("flowerCanvas");
+            const ctx = canvas.getContext("2d");
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const petals = [];
+            const petalCount = 70;
+            const colors = ['#f43f5e', '#fb7185', '#fda4af', '#fff1f2', '#e11d48', '#be123c'];
+
+            for (let i = 0; i < petalCount; i++) {
+                petals.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    angle: Math.random() * Math.PI * 2,
+                    speed: 4 + Math.random() * 8,
+                    radius: Math.random() * 12 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * Math.PI,
+                    rotationSpeed: (Math.random() - 0.5) * 0.1,
+                    alpha: 1,
+                    decay: 0.008 + Math.random() * 0.008
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let aliveCount = 0;
+
+                petals.forEach(p => {
+                    if (p.alpha > 0) {
+                        aliveCount++;
+                        p.x += Math.cos(p.angle) * p.speed;
+                        p.y += Math.sin(p.angle) * p.speed;
+                        p.rotation += p.rotationSpeed;
+                        p.alpha -= p.decay;
+
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rotation);
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, p.radius, p.radius * 0.6, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+
+                if (aliveCount > 0) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    if (onComplete) onComplete();
+                }
+            }
+            animate();
+        }
+
+        // 4. Background Floating Hearts Generator
+        function generateBackgroundHearts() {
+            const container = document.getElementById("heartBgContainer");
+            if (!container) return;
+            const heartCount = 20;
+
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement("i");
+                heart.className = "fa-solid fa-heart heart-bg text-rose-400";
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.animationDuration = `${6 + Math.random() * 6}s`;
+                heart.style.animationDelay = `${Math.random() * 5}s`;
+                heart.style.fontSize = `${14 + Math.random() * 24}px`;
+                container.appendChild(heart);
+            }
+        }
+
+        // 5. Audio Controls & Track Playback
+        function toggleAudio() {
+            const audio = document.getElementById("audioPlayer");
+            if (audioPlaying) {
+                audio.pause();
+                audioPlaying = false;
+                resetAllPlayIcons();
+                currentlyPlayingTrackIndex = null;
+                showToast("Music paused");
+            } else if (currentlyPlayingTrackIndex && songSources[currentlyPlayingTrackIndex]) {
+                audio.play().then(() => {
+                    audioPlaying = true;
+                    const icon = document.getElementById(`playIcon${currentlyPlayingTrackIndex}`);
+                    if (icon) icon.className = "fa-solid fa-pause text-xs";
+                    updateMusicIcon();
+                    showToast("Resumed track");
+                }).catch(() => {
+                    showToast("Unable to play audio in browser.");
+                });
+            } else {
+                showToast("Customize Page -> Upload File or Paste URL on a song card first.");
+            }
+            updateMusicIcon();
+        }
+
+        function updateMusicIcon() {
+            const icon = document.getElementById("musicIcon");
+            if (audioPlaying) {
+                icon.className = "fa-solid fa-compact-disc animate-spin text-sm";
+            } else {
+                icon.className = "fa-solid fa-music text-sm";
+            }
+        }
+
+        function resetAllPlayIcons() {
+            for (let i = 1; i <= 6; i++) {
+                const icon = document.getElementById(`playIcon${i}`);
+                if (icon) {
+                    icon.className = "fa-solid fa-play text-xs ml-0.5";
+                }
+            }
+        }
+
+        function playTrack(index) {
+            const audio = document.getElementById("audioPlayer");
+            const source = document.getElementById("audioSource");
+            const songTitle = document.getElementById(`songTitle${index}`)?.innerText || `Track ${index}`;
+            const targetSrc = songSources[index];
+
+            // If clicking the currently playing track, toggle pause
+            if (currentlyPlayingTrackIndex === index && audioPlaying) {
+                audio.pause();
+                audioPlaying = false;
+                currentlyPlayingTrackIndex = null;
+                resetAllPlayIcons();
+                updateMusicIcon();
+                showToast(`Paused: ${songTitle}`);
+                return;
+            }
+
+            if (!targetSrc) {
+                showToast(`No audio attached to "${songTitle}". Click Customize Page to upload a file or paste a URL.`);
+                return;
+            }
+
+            resetAllPlayIcons();
+
+            source.src = targetSrc;
+            audio.load();
+            audio.play().then(() => {
+                audioPlaying = true;
+                currentlyPlayingTrackIndex = index;
+                const icon = document.getElementById(`playIcon${index}`);
+                if (icon) icon.className = "fa-solid fa-pause text-xs";
+                updateMusicIcon();
+                showToast(`Now Playing: ${songTitle}`);
+            }).catch(() => {
+                showToast(`Could not play ${songTitle}. Try a local .mp3/.wav file or direct audio link.`);
+            });
+        }
+
+        function triggerSongAudioUpload(index) {
+            const input = document.getElementById(`songFileInput${index}`);
+            if (input) {
+                input.click();
+            }
+        }
+
+        function handleSongAudioFile(event, index) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const objectUrl = URL.createObjectURL(file);
+            songSources[index] = objectUrl;
+            const songTitle = document.getElementById(`songTitle${index}`)?.innerText || `Track ${index}`;
+            showToast(`Attached "${file.name}" to ${songTitle}!`);
+            event.target.value = "";
+        }
+
+        function editSongUrl(index) {
+            const current = songSources[index] || "";
+            const newUrl = prompt(`Paste a direct audio URL (.mp3/.wav/.m4a) for Song #${index}:`, current);
+            if (newUrl !== null) {
+                const trimmed = newUrl.trim();
+                songSources[index] = trimmed;
+                try {
+                    if (trimmed) {
+                        localStorage.setItem(`songUrl_${index}`, trimmed);
+                    } else {
+                        localStorage.removeItem(`songUrl_${index}`);
+                    }
+                } catch (err) {
+                    // Ignore storage quota issues
+                }
+                showToast(trimmed ? `Saved audio link for Song #${index}! ❤️` : `Cleared audio link for Song #${index}.`);
+            }
+        }
+
+        // 6. EDIT MODE & LIVE LOCALSTORAGE PERSISTENCE
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            document.body.classList.toggle("edit-active", isEditMode);
+            
+            const btnText = document.getElementById("editBtnText");
+            const btn = document.getElementById("editToggleBtn");
+            const banner = document.getElementById("editBanner");
+
+            if (isEditMode) {
+                btnText.textContent = "Done Editing";
+                btn.classList.replace("bg-rose-600/90", "bg-emerald-600/90");
+                btn.classList.replace("hover:bg-rose-500", "hover:bg-emerald-500");
+                banner.classList.remove("hidden");
+                setEditableElements(true);
+                showToast("Edit mode enabled! Click text or photos to customize.");
+            } else {
+                btnText.textContent = "Customize Page";
+                btn.classList.replace("bg-emerald-600/90", "bg-rose-600/90");
+                btn.classList.replace("hover:bg-emerald-500", "hover:bg-rose-500");
+                banner.classList.add("hidden");
+                setEditableElements(false);
+                saveAllChanges();
+                showToast("Changes saved successfully! ❤️");
+            }
+        }
+
+        function setEditableElements(status) {
+            const editableIDs = [
+                "editableTitle", "editableSubtitle", 
+                "caption1", "caption2", "caption3", "caption4",
+                "letterSalutation", "letterBody", "letterSignOff", "letterFooter",
+                "songTitle1", "songArtist1", "songTitle2", "songArtist2",
+                "songTitle3", "songArtist3", "songTitle4", "songArtist4",
+                "songTitle5", "songArtist5", "songTitle6", "songArtist6",
+                "editableFooterQuote"
+            ];
+
+            editableIDs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.contentEditable = status ? "true" : "false";
+                }
+            });
+        }
+
+        // Handles photo click in both Edit Mode & Normal mode
+        function handlePhotoClick(index) {
+            // Trigger file input
+            const input = document.getElementById(`fileInput${index}`);
+            if (input) {
+                input.click();
+            }
+        }
+
+        function uploadImage(event, index) {
+            const file = event.target.files && event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    document.getElementById(`polaroidImg${index}`).src = imgData;
+                    try {
+                        localStorage.setItem(`customImg${index}`, imgData);
+                        showToast(`Saved Photo #${index}! ❤️`);
+                    } catch (err) {
+                        showToast("Photo loaded (too large to store permanently)");
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleSongCoverClick(index) {
+            const input = document.getElementById(`songCoverInput${index}`);
+            if (input) {
+                input.click();
+            }
+        }
+
+        function uploadSongCover(event, index) {
+            const file = event.target.files && event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    const coverEl = document.getElementById(`songCoverImg${index}`);
+                    if (coverEl) {
+                        coverEl.src = imgData;
+                    }
+                    try {
+                        localStorage.setItem(`customSongCover${index}`, imgData);
+                        showToast(`Saved Song #${index} Cover! ❤️`);
+                    } catch (err) {
+                        showToast("Song cover loaded (too large to store permanently)");
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+            event.target.value = "";
+        }
+
+        function saveAllChanges() {
+            const editableIDs = [
+                "editableTitle", "editableSubtitle", 
+                "caption1", "caption2", "caption3", "caption4",
+                "letterSalutation", "letterBody", "letterSignOff", "letterFooter",
+                "songTitle1", "songArtist1", "songTitle2", "songArtist2",
+                "songTitle3", "songArtist3", "songTitle4", "songArtist4",
+                "songTitle5", "songArtist5", "songTitle6", "songArtist6",
+                "editableFooterQuote"
+            ];
+
+            editableIDs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    localStorage.setItem(`saved_${id}`, el.innerHTML);
+                }
+            });
+        }
+
+        function loadSavedChanges() {
+            const editableIDs = [
+                "editableTitle", "editableSubtitle", 
+                "caption1", "caption2", "caption3", "caption4",
+                "letterSalutation", "letterBody", "letterSignOff", "letterFooter",
+                "songTitle1", "songArtist1", "songTitle2", "songArtist2",
+                "songTitle3", "songArtist3", "songTitle4", "songArtist4",
+                "songTitle5", "songArtist5", "songTitle6", "songArtist6",
+                "editableFooterQuote"
+            ];
+
+            editableIDs.forEach(id => {
+                const el = document.getElementById(id);
+                const saved = localStorage.getItem(`saved_${id}`);
+                if (el && saved) {
+                    el.innerHTML = saved;
+                }
+            });
+
+            for (let i = 1; i <= 4; i++) {
+                const savedImg = localStorage.getItem(`customImg${i}`);
+                if (savedImg) {
+                    const imgEl = document.getElementById(`polaroidImg${i}`);
+                    if (imgEl) imgEl.src = savedImg;
+                }
+            }
+
+            for (let i = 1; i <= 6; i++) {
+                const savedCover = localStorage.getItem(`customSongCover${i}`);
+                if (savedCover) {
+                    const coverEl = document.getElementById(`songCoverImg${i}`);
+                    if (coverEl) coverEl.src = savedCover;
+                }
+            }
+
+            // Load custom song URLs
+            // Load saved song URLs
+            for (let i = 1; i <= 6; i++) {
+                const savedUrl = localStorage.getItem(`songUrl_${i}`);
+                if (savedUrl) {
+                    songSources[i] = savedUrl;
+                }
+            }
+        }
+
+        function resetToDefaults() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            const toastText = document.getElementById("toastText");
+
+            toastText.textContent = message;
+            toast.classList.remove("translate-y-[200%]");
+            
+            setTimeout(() => {
+                toast.classList.add("translate-y-[200%]");
+            }, 3500);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            generateBackgroundHearts();
+            loadSavedChanges();
+        });
+    </script>
+</body>
+</html>
